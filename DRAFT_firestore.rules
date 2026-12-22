@@ -1,0 +1,310 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'shrabonahmedjoy@gmail.com',
+          'theenglishnest@gmail.com'
+        ];
+    }
+
+    // --- Validation Blueprints ---
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll(['centreName', 'ownerName', 'officialWhatsapp', 'addressBuilding', 'addressFloor'])
+        && data.centreName is string && data.centreName.size() >= 2 && data.centreName.size() <= 120
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 120
+        && data.officialWhatsapp is string && data.officialWhatsapp.size() >= 6 && data.officialWhatsapp.size() <= 25
+        && data.addressBuilding is string && data.addressBuilding.size() >= 2 && data.addressBuilding.size() <= 160
+        && data.addressFloor is string && data.addressFloor.size() >= 2 && data.addressFloor.size() <= 40;
+    }
+
+    function isValidBatch(data) {
+      return data.keys().hasAll(['id', 'track', 'name', 'classLabel', 'monthlyFee', 'enrolledCount', 'seatCapacity', 'status'])
+        && isValidId(data.id)
+        && data.track in ['SSC', 'HSC', 'SPOKEN']
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.classLabel is string && data.classLabel.size() >= 1 && data.classLabel.size() <= 80
+        && data.monthlyFee is number && data.monthlyFee >= 0 && data.monthlyFee <= 100000
+        && data.enrolledCount is number && data.enrolledCount >= 0 && data.enrolledCount <= 1000
+        && data.seatCapacity is number && data.seatCapacity >= 1 && data.seatCapacity <= 1000
+        && data.status in ['OPEN', 'WAITLIST', 'NEXT BATCH'];
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'studentCode', 'name', 'mobile', 'track', 'batchId', 'status'])
+        && isValidId(data.id)
+        && data.studentCode is string && data.studentCode.size() >= 2 && data.studentCode.size() <= 40
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.mobile is string && data.mobile.size() >= 6 && data.mobile.size() <= 25
+        && data.track in ['SSC', 'HSC', 'SPOKEN']
+        && isValidId(data.batchId)
+        && data.status in ['ACTIVE', 'PAUSED', 'COMPLETED'];
+    }
+
+    function isValidAdmissionForm(data) {
+      return data.keys().hasAll([
+        'id', 'name', 'fathersName', 'mothersName', 'classOrCourse',
+        'mobileNo', 'declarationAccepted', 'status'
+      ])
+      && data.keys().hasOnly([
+        'id', 'name', 'fathersName', 'mothersName', 'dateOfBirth', 'bloodGroup',
+        'classOrCourse', 'group', 'schoolOrCollege', 'rollNumber',
+        'academicQualification', 'presentAddress', 'permanentAddress',
+        'guardianProfession', 'mobileNo', 'dateOfAdmission', 'photoDataUrl',
+        'fingerprintDataUrl', 'fingerprintVerified', 'includeFingerprintInPrint',
+        'declarationAccepted', 'status', 'submittedAt'
+      ])
+      && isValidId(data.id)
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+      && data.fathersName is string && data.fathersName.size() >= 2 && data.fathersName.size() <= 120
+      && data.mothersName is string && data.mothersName.size() >= 2 && data.mothersName.size() <= 120
+      && data.classOrCourse is string && data.classOrCourse.size() >= 1 && data.classOrCourse.size() <= 80
+      && data.mobileNo is string && data.mobileNo.size() >= 6 && data.mobileNo.size() <= 25
+      && data.declarationAccepted is bool && data.declarationAccepted == true
+      && data.status in ['PENDING', 'APPROVED', 'ARCHIVED'];
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['id', 'studentName', 'mobile', 'track', 'status'])
+        && data.keys().hasOnly(['id', 'studentName', 'mobile', 'track', 'preferredBatch', 'message', 'status', 'createdAt'])
+        && isValidId(data.id)
+        && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120
+        && data.mobile is string && data.mobile.size() >= 6 && data.mobile.size() <= 25
+        && data.track in ['SSC', 'HSC', 'SPOKEN']
+        && (!('preferredBatch' in data) || (data.preferredBatch is string && data.preferredBatch.size() <= 80))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 500))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 60))
+        && data.status in ['NEW', 'CONTACTED', 'ADMITTED', 'NEXT_BATCH'];
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll(['id', 'receiptNo', 'studentId', 'studentName', 'month', 'year', 'amount'])
+        && isValidId(data.id)
+        && data.receiptNo is string && data.receiptNo.size() >= 2 && data.receiptNo.size() <= 40
+        && isValidId(data.studentId)
+        && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120
+        && data.month is string && data.month.size() >= 2 && data.month.size() <= 20
+        && data.year is number && data.year >= 2020 && data.year <= 2100
+        && data.amount is number && data.amount >= 0 && data.amount <= 500000;
+    }
+
+    function isValidExpense(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'amount', 'date'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.amount is number && data.amount >= 0 && data.amount <= 1000000
+        && data.date is string && data.date.size() >= 4 && data.date.size() <= 40;
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['id', 'date', 'batchId'])
+        && isValidId(data.id)
+        && isValidId(data.batchId)
+        && data.date is string && data.date.size() >= 4 && data.date.size() <= 40;
+    }
+
+    function isValidExam(data) {
+      return data.keys().hasAll(['id', 'title', 'batchId', 'totalMarks', 'examDate', 'published'])
+        && isValidId(data.id)
+        && isValidId(data.batchId)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && data.totalMarks is number && data.totalMarks >= 1 && data.totalMarks <= 1000
+        && data.examDate is string && data.examDate.size() >= 4 && data.examDate.size() <= 40
+        && data.published is bool;
+    }
+
+    function isValidNotice(data) {
+      return data.keys().hasAll(['id', 'title', 'body', 'published', 'date'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.body is string && data.body.size() >= 2 && data.body.size() <= 800
+        && data.published is bool
+        && data.date is string && data.date.size() >= 4 && data.date.size() <= 40;
+    }
+
+    function isValidAchievement(data) {
+      return data.keys().hasAll(['id', 'studentName', 'achievement', 'published'])
+        && isValidId(data.id)
+        && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120
+        && data.achievement is string && data.achievement.size() >= 2 && data.achievement.size() <= 240
+        && (!('rank' in data) || data.rank in ['1st', '2nd', '3rd'])
+        && (!('examTitle' in data) || (data.examTitle is string && data.examTitle.size() <= 140))
+        && (!('giftPhotoDataUrl' in data) || (data.giftPhotoDataUrl is string && data.giftPhotoDataUrl.size() <= 300000))
+        && data.published is bool;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['id', 'action', 'actor', 'timestamp'])
+        && isValidId(data.id)
+        && data.action is string && data.action.size() >= 2 && data.action.size() <= 160
+        && data.actor is string && data.actor.size() >= 2 && data.actor.size() <= 100
+        && data.timestamp is string && data.timestamp.size() >= 4 && data.timestamp.size() <= 60;
+    }
+
+    function isValidPortalRequest(data) {
+      return data.keys().hasAll(['id', 'email', 'verificationCode', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'email', 'studentNameInput', 'verificationCode', 'status', 'linkedStudentId', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && (!('studentNameInput' in data) || (data.studentNameInput is string && data.studentNameInput.size() <= 120))
+        && data.verificationCode is string && data.verificationCode.size() >= 4 && data.verificationCode.size() <= 24
+        && data.status in ['PENDING_APPROVAL', 'APPROVED', 'REVOKED']
+        && (!('linkedStudentId' in data) || (data.linkedStudentId is string && isValidId(data.linkedStudentId)))
+        && data.createdAt is string && data.createdAt.size() >= 4 && data.createdAt.size() <= 60
+        && data.updatedAt is string && data.updatedAt.size() >= 4 && data.updatedAt.size() <= 60;
+    }
+
+    // --- Collection Rules ---
+
+    // Health-check document for startup testConnection()
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admin registry
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // Public CMS & Branding config
+    match /site_config/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(configId) && isValidSiteConfig(incoming());
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Public Batches catalog
+    match /batches/{batchId} {
+      allow get: if isValidId(batchId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(batchId) && isValidBatch(incoming());
+      allow delete: if isAdmin() && isValidId(batchId);
+    }
+
+    // Public Notices (admin sees all; public sees published only)
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(noticeId) && isValidNotice(incoming());
+      allow delete: if isAdmin() && isValidId(noticeId);
+    }
+
+    // Public Achievements (admin sees all; public sees published only)
+    match /achievements/{achievementId} {
+      allow get: if isValidId(achievementId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(achievementId) && isValidAchievement(incoming());
+      allow delete: if isAdmin() && isValidId(achievementId);
+    }
+
+    // Private Student Directory (Admin only)
+    match /students/{studentId} {
+      allow get: if isAdmin() && isValidId(studentId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(studentId) && isValidStudent(incoming());
+      allow delete: if isAdmin() && isValidId(studentId);
+    }
+
+    // Admission Forms (Public create strictly validated as PENDING; Admin read/update/delete)
+    match /admission_forms/{formId} {
+      allow get: if isAdmin() && isValidId(formId);
+      allow list: if isAdmin();
+      allow create: if isValidId(formId) && isValidAdmissionForm(incoming()) && (incoming().status == 'PENDING' || isAdmin());
+      allow update: if isAdmin() && isValidId(formId) && isValidAdmissionForm(incoming());
+      allow delete: if isAdmin() && isValidId(formId);
+    }
+
+    // Admission Inquiries (Public create strictly validated as NEW; Admin read/update/delete)
+    match /admission_inquiries/{inquiryId} {
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) && isValidInquiry(incoming()) && (incoming().status == 'NEW' || isAdmin());
+      allow update: if isAdmin() && isValidId(inquiryId) && isValidInquiry(incoming());
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // Payments (Admin only)
+    match /payments/{paymentId} {
+      allow get: if isAdmin() && isValidId(paymentId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(paymentId) && isValidPayment(incoming());
+      allow delete: if isAdmin() && isValidId(paymentId);
+    }
+
+    // Expenses (Admin only)
+    match /expenses/{expenseId} {
+      allow get: if isAdmin() && isValidId(expenseId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(expenseId) && isValidExpense(incoming());
+      allow delete: if isAdmin() && isValidId(expenseId);
+    }
+
+    // Attendance (Admin only)
+    match /attendance/{attendanceId} {
+      allow get: if isAdmin() && isValidId(attendanceId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(attendanceId) && isValidAttendance(incoming());
+      allow delete: if isAdmin() && isValidId(attendanceId);
+    }
+
+    // Exams & Results (Admin only)
+    match /exams/{examId} {
+      allow get: if isAdmin() && isValidId(examId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(examId) && isValidExam(incoming());
+      allow delete: if isAdmin() && isValidId(examId);
+    }
+
+    // Activity History (Admin only)
+    match /activity_logs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(logId) && isValidActivityLog(incoming());
+      allow delete: if isAdmin() && isValidId(logId);
+    }
+
+    // Student Portal Email Verification & Approval Gate
+    match /portal_requests/{requestId} {
+      allow get: if isValidId(requestId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().email == request.auth.token.email)
+      );
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId) && isValidPortalRequest(incoming()) && (incoming().status == 'PENDING_APPROVAL' || isAdmin());
+      allow update: if isAdmin() && isValidId(requestId) && isValidPortalRequest(incoming());
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+  }
+}

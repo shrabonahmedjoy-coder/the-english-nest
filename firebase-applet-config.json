@@ -1,0 +1,12 @@
+﻿{
+  "projectId": "the-english-nest",
+  "appId": "1:652560815679:web:01b62232c42b5b8f3e0a8a",
+  "apiKey": "AIzaSyCJcTITxiUaORLU4cnrPFOCGE76TrbF-tY",
+  "authDomain": "the-english-nest.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "the-english-nest.firebasestorage.app",
+  "messagingSenderId": "652560815679",
+  "measurementId": "",
+  "oAuthClientId": "",
+  "recaptchaSiteKey": ""
+}

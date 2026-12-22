@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public CMS settings, owner profile, branding colors, address, floor toggle, and contact details for The English Nest.",
+      "type": "object",
+      "properties": {
+        "centreName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "noticeStripText": { "type": "string", "maxLength": 220 },
+        "noticeStripCta": { "type": "string", "maxLength": 80 },
+        "heroHeadline": { "type": "string", "maxLength": 200 },
+        "heroSubheadline": { "type": "string", "maxLength": 500 },
+        "seatPolicyNote": { "type": "string", "maxLength": 300 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "ownerQualification": { "type": "string", "maxLength": 160 },
+        "ownerExperience": { "type": "string", "maxLength": 120 },
+        "ownerBio": { "type": "string", "maxLength": 600 },
+        "officialWhatsapp": { "type": "string", "maxLength": 25, "pattern": "^[0-9+\\-\\s]+$" },
+        "addressBuilding": { "type": "string", "maxLength": 160 },
+        "addressFloor": { "type": "string", "maxLength": 40 },
+        "addressArea": { "type": "string", "maxLength": 160 },
+        "mapsUrl": { "type": "string", "maxLength": 400 },
+        "email": { "type": "string", "maxLength": 120 },
+        "officeHours": { "type": "string", "maxLength": 160 },
+        "primaryColor": { "type": "string", "maxLength": 20 },
+        "secondaryColor": { "type": "string", "maxLength": 20 },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 60 }
+      },
+      "required": ["centreName", "ownerName", "officialWhatsapp", "addressBuilding", "addressFloor"]
+    },
+    "Batch": {
+      "title": "Batch",
+      "description": "Coaching track and batch definition including flexible seat capacity, fees, and schedule.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "track": { "type": "string", "enum": ["SSC", "HSC", "SPOKEN"] },
+        "name": { "type": "string", "maxLength": 80 },
+        "classLabel": { "type": "string", "maxLength": 80 },
+        "scheduleDays": { "type": "string", "maxLength": 120 },
+        "scheduleTime": { "type": "string", "maxLength": 80 },
+        "syllabusFocus": { "type": "string", "maxLength": 400 },
+        "monthlyFee": { "type": "number" },
+        "admissionFee": { "type": "number" },
+        "enrolledCount": { "type": "number" },
+        "seatCapacity": { "type": "number" },
+        "status": { "type": "string", "enum": ["OPEN", "WAITLIST", "NEXT BATCH"] },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "track", "name", "classLabel", "monthlyFee", "enrolledCount", "seatCapacity", "status"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Enrolled coaching student record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentCode": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 120 },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "mobile": { "type": "string", "maxLength": 25 },
+        "track": { "type": "string", "enum": ["SSC", "HSC", "SPOKEN"] },
+        "batchId": { "type": "string", "maxLength": 64 },
+        "batchName": { "type": "string", "maxLength": 80 },
+        "schoolOrCollege": { "type": "string", "maxLength": 160 },
+        "monthlyFee": { "type": "number" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PAUSED", "COMPLETED"] },
+        "admissionDate": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "studentCode", "name", "mobile", "track", "batchId", "status"]
+    },
+    "AdmissionForm": {
+      "title": "AdmissionForm",
+      "description": "Submitted 14-field official admission form with optional verification metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "fathersName": { "type": "string", "maxLength": 120 },
+        "mothersName": { "type": "string", "maxLength": 120 },
+        "dateOfBirth": { "type": "string", "maxLength": 40 },
+        "bloodGroup": { "type": "string", "maxLength": 16 },
+        "classOrCourse": { "type": "string", "maxLength": 80 },
+        "group": { "type": "string", "maxLength": 60 },
+        "schoolOrCollege": { "type": "string", "maxLength": 160 },
+        "rollNumber": { "type": "string", "maxLength": 40 },
+        "academicQualification": { "type": "string", "maxLength": 160 },
+        "presentAddress": { "type": "string", "maxLength": 250 },
+        "permanentAddress": { "type": "string", "maxLength": 250 },
+        "guardianProfession": { "type": "string", "maxLength": 120 },
+        "mobileNo": { "type": "string", "maxLength": 25 },
+        "dateOfAdmission": { "type": "string", "maxLength": 40 },
+        "fingerprintVerified": { "type": "boolean" },
+        "declarationAccepted": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "ARCHIVED"] },
+        "submittedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "name", "fathersName", "mothersName", "classOrCourse", "mobileNo", "declarationAccepted", "status"]
+    },
+    "AdmissionInquiry": {
+      "title": "AdmissionInquiry",
+      "description": "Public admission or batch inquiry submitted from the landing page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "mobile": { "type": "string", "maxLength": 25 },
+        "track": { "type": "string", "enum": ["SSC", "HSC", "SPOKEN"] },
+        "preferredBatch": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["NEW", "CONTACTED", "ADMITTED", "NEXT_BATCH"] },
+        "createdAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "studentName", "mobile", "track", "status"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Monthly fee payment receipt record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiptNo": { "type": "string", "maxLength": 40 },
+        "studentId": { "type": "string", "maxLength": 64 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "batchName": { "type": "string", "maxLength": 80 },
+        "month": { "type": "string", "maxLength": 20 },
+        "year": { "type": "number" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "maxLength": 40 },
+        "paidAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "receiptNo", "studentId", "studentName", "month", "year", "amount"]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Flexible free-text centre expense entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["id", "title", "category", "amount", "date"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance sheet for a batch.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 40 },
+        "batchId": { "type": "string", "maxLength": 64 },
+        "batchName": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["id", "date", "batchId"]
+    },
+    "ExamRecord": {
+      "title": "ExamRecord",
+      "description": "Monthly examination definition and published marks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "batchId": { "type": "string", "maxLength": 64 },
+        "batchName": { "type": "string", "maxLength": 80 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "totalMarks": { "type": "number" },
+        "passMarks": { "type": "number" },
+        "examDate": { "type": "string", "maxLength": 40 },
+        "published": { "type": "boolean" }
+      },
+      "required": ["id", "title", "batchId", "totalMarks", "examDate", "published"]
+    },
+    "NoticeItem": {
+      "title": "NoticeItem",
+      "description": "Coaching centre notice.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 800 },
+        "targetTrack": { "type": "string", "maxLength": 40 },
+        "published": { "type": "boolean" },
+        "pinned": { "type": "boolean" },
+        "date": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "title", "body", "published", "date"]
+    },
+    "AchievementItem": {
+      "title": "AchievementItem",
+      "description": "Student achievement highlight with 1st/2nd/3rd rank and optional gift-handover photo.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "rank": { "type": "string", "enum": ["1st", "2nd", "3rd"] },
+        "batchName": { "type": "string", "maxLength": 80 },
+        "examTitle": { "type": "string", "maxLength": 140 },
+        "achievement": { "type": "string", "maxLength": 240 },
+        "giftPhotoDataUrl": { "type": "string", "maxLength": 250000 },
+        "year": { "type": "string", "maxLength": 20 },
+        "published": { "type": "boolean" }
+      },
+      "required": ["id", "studentName", "achievement", "published"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Admin activity audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "maxLength": 160 },
+        "actor": { "type": "string", "maxLength": 100 },
+        "timestamp": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "action", "actor", "timestamp"]
+    },
+    "PortalAccessRequest": {
+      "title": "PortalAccessRequest",
+      "description": "Code-based owner approval request for Student Portal email login.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "studentNameInput": { "type": "string", "maxLength": 120 },
+        "verificationCode": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["PENDING_APPROVAL", "APPROVED", "REVOKED"] },
+        "linkedStudentId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "email", "verificationCode", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Publicly readable CMS and branding configuration writable only by verified admins."
+    },
+    "/batches/{batchId}": {
+      "schema": { "$ref": "#/entities/Batch" },
+      "description": "Coaching batches across SSC, HSC, and Spoken tracks."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Enrolled student directory, readable/writable by verified admins."
+    },
+    "/admission_forms/{formId}": {
+      "schema": { "$ref": "#/entities/AdmissionForm" },
+      "description": "14-field admission form submissions."
+    },
+    "/admission_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/AdmissionInquiry" },
+      "description": "Public batch/admission inquiry records."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Monthly fee payment receipts."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseRecord" },
+      "description": "Flexible free-text centre expenses."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance logs per batch."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/ExamRecord" },
+      "description": "Monthly exams and published result rankings."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/NoticeItem" },
+      "description": "Public notices managed by the owner."
+    },
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/AchievementItem" },
+      "description": "Published student achievements."
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Owner dashboard activity audit logs."
+    },
+    "/portal_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/PortalAccessRequest" },
+      "description": "Student portal email verification codes and owner approval records."
+    }
+  }
+}

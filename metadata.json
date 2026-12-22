@@ -1,0 +1,6 @@
+{
+  "name": "The English Nest",
+  "description": "Official coaching management platform and website for The English Nest — SSC, HSC, and Spoken & Conversation English programs in Dohar, Dhaka.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
